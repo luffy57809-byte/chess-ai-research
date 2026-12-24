@@ -21,8 +21,8 @@ def label_loss(loss: float) -> str:
 
 
 def piece_material(board: chess.Board) -> int:
-    """Rooks (5), bishops (3) and knights (3) of BOTH sides combined."""
-    values = {chess.ROOK: 5, chess.BISHOP: 3, chess.KNIGHT: 3}
+    """Queens (9), rooks (5), bishops (3) and knights (3) of BOTH sides combined."""
+    values = {chess.ROOK: 5, chess.BISHOP: 3, chess.KNIGHT: 3, chess.QUEEN: 9}
     return sum(values.get(p.piece_type, 0) for p in board.piece_map().values())
 
 
@@ -30,8 +30,7 @@ def game_phase(board: chess.Board, opening_max_move=10, endgame_max_material=13)
     """Phase of the position BEFORE the move. The opening rule takes priority."""
     if board.fullmove_number <= opening_max_move:
         return "opening"
-    no_queens = not (board.pieces(chess.QUEEN, chess.WHITE) or board.pieces(chess.QUEEN, chess.BLACK))
-    if no_queens and piece_material(board) <= endgame_max_material:
+    if piece_material(board) <= endgame_max_material:
         return "endgame"
     return "middlegame"
 

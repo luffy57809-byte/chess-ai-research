@@ -1,0 +1,19 @@
+{
+  "seed": 42,
+  "selection": {
+    "min_rating": 600, "max_rating": 1200,
+    "positions_per_phase": 2,
+    "pool_factor": 3,
+    "min_winprob_loss": 10.0,
+    "game_sample_rate": 1.0,
+    "max_games_scanned": 200000
+  },
+  "phase": {"opening_max_move": 10, "endgame_max_material": 13},
+  "engine": {"path": "/usr/games/stockfish", "depth": 10, "threads": 1, "hash_mb": 128},
+  "models": [
+    {"label": "claude", "provider": "anthropic", "model": "claude-sonnet-5-6"},
+    {"label": "openai", "provider": "openai", "model": "FILL_IN"},
+    {"label": "gemini", "provider": "google", "model": "FILL_IN"}
+  ],
+  "generation": {"max_tokens": 4000, "temperature": null}
+}

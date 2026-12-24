@@ -17,6 +17,18 @@ def weighted_kappa(a, b, k=3):
     return float("nan") if denom == 0 else 1 - (w * obs).sum() / denom
 
 
+def claim_pct(df, path):
+    """Percent of checkable claims that are true; NaN if not recorded or no claims."""
+    if "claims_total" not in df or "claims_correct" not in df:
+        return np.nan
+    total = pd.to_numeric(df["claims_total"].str.strip(), errors="coerce")
+    correct = pd.to_numeric(df["claims_correct"].str.strip(), errors="coerce")
+    bad = df.loc[total.isna() | correct.isna() | (correct > total) | (correct < 0), "item_id"].tolist()
+    if bad:
+        raise SystemExit(f"{path}: fix claims_total / claims_correct in items {bad[:5]}")
+    return correct / total.where(total > 0) * 100
+
+
 def load_scores(paths):
     frames = []
     for path in paths:
@@ -30,24 +42,25 @@ def load_scores(paths):
         df["evaluator"] = path
         # percent of applicable points, so NA categories don't count against a model
         df["score_pct"] = df[SCORES].sum(axis=1) / (df[SCORES].notna().sum(axis=1) * 2) * 100
-        frames.append(df[["item_id", "evaluator", "score_pct"] + SCORES])
+        df["claim_pct"] = claim_pct(df, path)
+        frames.append(df[["item_id", "evaluator", "score_pct", "claim_pct"] + SCORES])
     return pd.concat(frames)
 
 
-def bootstrap_ci(df, reps=5000, seed=42):
+def bootstrap_ci(df, col="score_pct", reps=5000, seed=42):
     """95% CI of the mean, resampling POSITIONS (not rows), since rows share positions."""
-    g = df.groupby("position_id")["score_pct"].agg(["sum", "count"]).to_numpy()
+    g = df.groupby("position_id")[col].agg(["sum", "count"]).to_numpy()
     idx = np.random.default_rng(seed).integers(0, len(g), (reps, len(g)))
     means = g[idx, 0].sum(1) / g[idx, 1].sum(1)
     return np.percentile(means, [2.5, 97.5])
 
 
-def summarise(df, by):
+def summarise(df, by, col="score_pct"):
     rows = []
-    for name, group in df.groupby(by):
-        lo, hi = bootstrap_ci(group)
+    for name, group in df.dropna(subset=[col]).groupby(by):
+        lo, hi = bootstrap_ci(group, col)
         rows.append({**dict(zip(by, name)), "positions": group.position_id.nunique(),
-                     "mean_pct": round(group.score_pct.mean(), 1), "ci_low": round(lo, 1), "ci_high": round(hi, 1)})
+                     "mean_pct": round(group[col].mean(), 1), "ci_low": round(lo, 1), "ci_high": round(hi, 1)})
     return pd.DataFrame(rows)
 
 
@@ -73,6 +86,12 @@ def main():
         out = summarise(df, by)
         print("\n" + out.to_string(index=False))
         out.to_csv(f"summary_{'_'.join(by)}.csv", index=False)
+
+    if df.claim_pct.notna().any():
+        for by in (["model"], ["phase"], ["model", "phase"]):
+            out = summarise(df, by, "claim_pct")
+            print("\nClaim accuracy (% of claims true):\n" + out.to_string(index=False))
+            out.to_csv(f"claims_{'_'.join(by)}.csv", index=False)
 
     try:
         import statsmodels.formula.api as smf
