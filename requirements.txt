@@ -1,0 +1,6 @@
+chess
+zstandard
+numpy
+pandas
+statsmodels
+pytest
