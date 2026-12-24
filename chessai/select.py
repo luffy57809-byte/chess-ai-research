@@ -62,6 +62,15 @@ def find_mistakes(game, colours, engine, limit, cfg):
     return found
 
 
+def phases_in(game, cfg):
+    """Which phases a game passes through (no engine needed)."""
+    board, seen = game.board(), set()
+    for move in game.mainline_moves():
+        seen.add(core.game_phase(board, **cfg["phase"]))
+        board.push(move)
+    return seen
+
+
 def build_pool(pgn_path, cfg, engine):
     sel = cfg["selection"]
     rng = random.Random(cfg["seed"])
@@ -83,6 +92,8 @@ def build_pool(pgn_path, cfg, engine):
             colours = {c for c in colours if names[c] not in players}
             if not colours:
                 continue
+            if not any(len(pool[p]) < target for p in phases_in(game, cfg)):
+                continue  # this game cannot fill any open slot
             mistakes = find_mistakes(game, colours, engine, limit, cfg)
             if not mistakes:
                 continue

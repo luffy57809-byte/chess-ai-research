@@ -5,11 +5,11 @@
     "positions_per_phase": 10,
     "pool_factor": 3,
     "min_winprob_loss": 10.0,
-    "game_sample_rate": 1.0,
+    "game_sample_rate": 0.3,
     "max_games_scanned": 200000
   },
   "phase": {"opening_max_move": 10, "endgame_max_material": 13},
-  "engine": {"path": "/usr/games/stockfish", "depth": 16, "threads": 1, "hash_mb": 128},
+  "engine": {"path": "/usr/games/stockfish", "depth": 12, "threads": 1, "hash_mb": 128},
   "models": [
     {"label": "claude", "provider": "anthropic", "model": "claude-sonnet-5-6"},
     {"label": "openai", "provider": "openai", "model": "FILL_IN"},
