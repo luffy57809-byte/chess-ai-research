@@ -3,7 +3,7 @@ import argparse, csv, json, os, random
 
 SCORES = ["core", "tactical", "strategic", "completeness"]
 EXTRA = ["claims_total", "claims_correct", "concepts_total", "concepts_found", "notes"]
-SHOWN = ["item_id", "position_id", "fen", "side", "history", "move", "best_move", "best_line", "response"]
+SHOWN = ["item_id", "position_id", "fen", "side", "history", "move", "response"]
 
 
 def make_sheets(positions, records, evaluators, seed, outdir="."):

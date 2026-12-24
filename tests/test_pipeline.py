@@ -51,6 +51,7 @@ def test_resume_and_blinding(tmp_path):
     sheets.make_sheets([ROW], records, ["A"], 1, str(tmp_path))
     header = next(csv.reader(open(tmp_path / "scores_A.csv")))
     assert "model" not in header and "phase" not in header
+    assert "best_move" not in header and "best_line" not in header
     assert "modelx" not in (tmp_path / "scores_A.csv").read_text()
     with pytest.raises(SystemExit):
         sheets.make_sheets([ROW], records, ["A"], 1, str(tmp_path))
